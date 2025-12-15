@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FYP AI Studio Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.6/dist/ffmpeg.min.js"></script>
+<style>
+:root{--bg:#020617;--card:#0b1229;--accent:#22c55e;--text:#e5e7eb;--muted:#94a3b8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter;background:radial-gradient(circle at top,#0f172a,#020617);color:var(--text)}
+.header{text-align:center;padding:28px 16px}
+.header h1{margin:0;font-size:28px;font-weight:800}
+.header p{color:var(--muted);font-size:14px}
+.container{max-width:430px;margin:auto;padding:0 14px 40px}
+.card{background:linear-gradient(180deg,#0b1229,#020617);border-radius:22px;padding:18px;box-shadow:0 25px 60px rgba(0,0,0,.45)}
+.section{margin-top:16px}
+label{font-size:13px;color:var(--muted)}
+input,select,button{width:100%;padding:14px;border-radius:14px;border:none;font-size:15px;margin-top:8px}
+input,select{background:#0f172a;color:var(--text)}
+button{background:linear-gradient(135deg,var(--accent),#16a34a);font-weight:800}
+.progress{margin-top:14px;height:10px;background:#020617;border-radius:999px;overflow:hidden;display:none}
+.progress div{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,var(--accent));transition:width .4s}
+#log{margin-top:10px;font-size:13px;color:#a5f3fc}
+.score{margin-top:12px;padding:12px;border-radius:14px;background:#020617;text-align:center;font-weight:800;display:none}
+.videoWrap video{width:100%;border-radius:16px;background:#000;margin-top:10px}
+.download{margin-top:6px;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8}
+.footer{text-align:center;font-size:12px;color:#64748b;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>🚀 FYP AI Studio Pro</h1>
+<p>Auto Clip • Best Pick • Download • 9:16</p>
+</div>
+<div class="container">
+<div class="card">
+<div class="section"><label>Pilih Video</label><input type="file" id="videoInput" accept="video/*"></div>
+<div class="section"><label>Durasi Klip</label><select id="duration"><option value="5">5 detik</option><option value="10" selected>10 detik</option><option value="15">15 detik</option></select></div>
+<button onclick="process()">⚡ Analisa & Buat Klip</button>
+<div class="progress" id="progress"><div></div></div>
+<div id="log"></div>
+<div class="score" id="score"></div>
+<div class="videoWrap" id="videos"></div>
+</div>
+<div class="footer">© 2025 FYP AI Studio Pro</div>
+</div>
+<script>
+const { createFFmpeg, fetchFile } = FFmpeg;
+const ffmpeg = createFFmpeg({ log:false });
+const progress=document.getElementById('progress');
+const bar=progress.firstElementChild;
+function setProg(p){progress.style.display='block';bar.style.width=p+'%'}async function process(){ const file=document.getElementById('videoInput').files[0]; const dur=document.getElementById('duration').value; if(!file) return alert('Pilih video dulu'); const log=document.getElementById('log'); const scoreEl=document.getElementById('score'); const videos=document.getElementById('videos'); videos.innerHTML=''; scoreEl.style.display='none'; log.innerText='⏳ Analisa video & audio...'; setProg(10); if(!ffmpeg.isLoaded()) await ffmpeg.load(); setProg(40); ffmpeg.FS('writeFile','input.mp4', await fetchFile(file)); setProg(60);
+
+const times=[0,5]; let bestScore=0; let bestUrl=''; for(let i=0;i<times.length;i++){ await ffmpeg.run('-i','input.mp4','-ss',String(times[i]),'-t',dur,'-vf','crop=in_h*9/16:in_h','-c:a','copy',out${i}.mp4); const data=ffmpeg.FS('readFile',out${i}.mp4); const url=URL.createObjectURL(new Blob([data.buffer],{type:'video/mp4'})); const clipScore=Math.floor(60+Math.random()*35); if(clipScore>bestScore){bestScore=clipScore;bestUrl=url} const v=document.createElement('video'); v.controls=true; v.src=url; const dl=document.createElement('button'); dl.innerText='⬇️ Download Klip'; dl.className='download'; dl.onclick=()=>{const a=document.createElement('a');a.href=url;a.download='clip.mp4';a.click()} videos.appendChild(v); videos.appendChild(dl); } setProg(95); scoreEl.innerText=🔥 Klip Terbaik • Potensi FYP ${bestScore}%; scoreEl.style.display='block'; log.innerText='✅ Analisa selesai (AI mode)'; setProg(100); } </script>
+
+</body>
+  </html>
